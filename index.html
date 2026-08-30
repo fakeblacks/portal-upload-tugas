@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Upload Tugas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card { 
+            background: var(--card-bg);
+            padding: 32px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 440px;
+            border: 1px solid var(--border);
+        }
+
+        h2 { text-align: center; margin: 0 0 6px; font-weight: 700; color: var(--text); }
+        .subtitle { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+        input, select { 
+            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; box-sizing: border-box; outline: none;
+        }
+        input:focus, select:focus { border-color: var(--primary); }
+
+        button { 
+            width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; 
+            font-weight: 600; cursor: pointer; transition: 0.2s; margin-top: 10px;
+        }
+        button:hover { background: var(--primary-hover); }
+        button:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            display: flex; align-items: center; justify-content: center;
+            visibility: hidden; opacity: 0; transition: 0.25s; z-index: 1000;
+        }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+
+        .modal {
+            background: white; padding: 28px; border-radius: 16px; width: 90%; max-width: 380px;
+            text-align: center; transform: scale(0.95); transition: 0.25s;
+        }
+        .modal-overlay.active .modal { transform: scale(1); }
+
+        .icon-box {
+            width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 28px; margin: 0 auto 16px;
+        }
+        .icon-success { background: #ecfdf5; color: var(--success); }
+        .icon-error { background: #fef2f2; color: var(--error); }
+
+        .modal h3 { margin: 0 0 8px; color: var(--text); }
+        .modal p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+        .file-details { font-weight: 600; color: var(--primary); word-break: break-all; }
+
+        .btn-close {
+            background: #f1f5f9; color: #475569; border: none; padding: 10px 20px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; width: auto; margin-top: 0;
+        }
+
+        #status-msg { text-align: center; font-size: 14px; margin-top: 12px; color: var(--primary); font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Portal Upload Tugas</h2>
+    <p class="subtitle">Sistem Pengumpulan Otomatis ke Google Drive</p>
+    
+    <div class="form-group">
+        <label for="namaTugas">Judul Tugas</label>
+        <input type="text" id="namaTugas" placeholder="Contoh: Praktikum Jaringan" required>
+    </div>
+
+    <div class="form-group">
+        <label for="nama">Nama Lengkap</label>
+        <input type="text" id="nama" placeholder="Masukkan nama lengkap" required>
+    </div>
+
+    <div class="form-group">
+        <label for="kelas">Kelas</label>
+        <select id="kelas" required>
+            <option value="" disabled selected>Pilih Kelas</option>
+            <option value="10 TKJ">10 TKJ</option>
+            <option value="11 TKJ">11 TKJ</option>
+            <option value="12 TKJ">12 TKJ</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="fileInput">Pilih File (Semua Format)</label>
+        <input type="file" id="fileInput" required>
+    </div>
+    
+    <button id="btnUpload" onclick="uploadData()">KIRIM TUGAS</button>
+    <p id="status-msg"></p>
+</div>
+
+<!-- MODAL NOTIFIKASI -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="icon-box" id="modalIcon"></div>
+        <h3 id="modalTitle">Status</h3>
+        <p id="modalBody"></p>
+        <button class="btn-close" onclick="closeModal()">Tutup</button>
+    </div>
+</div>
+
+<script>
+    // MASUKKAN URL HASIL DEPLOY APPS SCRIPT DI SINI
+    const scriptURL = "https://script.google.com/macros/s/AKfycbx700y6KN10kY7F3k4JhTZwW289Fp2ygWREejGAxDo9h4Lxqk-0FdscfUC4th5P-5DQ/exec"; 
+
+    function uploadData() {
+        const btn = document.getElementById('btnUpload');
+        const namaTugas = document.getElementById('namaTugas').value.trim();
+        const nama = document.getElementById('nama').value.trim();
+        const kelas = document.getElementById('kelas').value;
+        const fileInput = document.getElementById('fileInput').files[0];
+        const status = document.getElementById('status-msg');
+
+        if (!namaTugas || !nama || !kelas || !fileInput) {
+            return showModal('error', 'Form Belum Lengkap', 'Silakan isi semua bidang input sebelum mengirim.');
+        }
+
+        // Sanitasi Karakter Nama File (Menghapus Karakter Aneh)
+        const cleanNama = nama.replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, "_");
+        const cleanTugas = namaTugas.replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, "_");
+
+        btn.disabled = true;
+        status.innerText = "⏳ Memproses dan mengunggah berkas...";
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const ext = fileInput.name.split('.').pop();
+            const newFileName = `${cleanNama}_${kelas.replace(/\s+/g, "")}_${cleanTugas}.${ext}`;
+
+            const formData = new URLSearchParams();
+            formData.append("fileData", e.target.result.split(',')[1]);
+            formData.append("filename", newFileName);
+            formData.append("mimeType", fileInput.type || "application/octet-stream");
+            formData.append("kelas", kelas);
+
+            fetch(scriptURL, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: formData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                status.innerText = "";
+
+                if (data.status === "success") {
+                    showModal(
+                        'success', 
+                        'Berhasil Terkirim!', 
+                        `File Anda berhasil disimpan ke folder <b>${data.folderTarget}</b> dengan nama:<br><br><span class="file-details">${data.fileName}</span>`
+                    );
+                    document.getElementById('fileInput').value = "";
+                } else {
+                    showModal('error', 'Gagal Pengiriman', `Terjadi kesalahan: ${data.message}`);
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                status.innerText = "";
+                showModal('error', 'Koneksi Gagal', 'Gagal terhubung ke server. Pastikan koneksi internet stabil.');
+            });
+        };
+        reader.readAsDataURL(fileInput);
+    }
+
+    function showModal(type, title, message) {
+        const iconBox = document.getElementById('modalIcon');
+        if (type === 'success') {
+            iconBox.className = "icon-box icon-success";
+            iconBox.innerHTML = "✓";
+        } else {
+            iconBox.className = "icon-box icon-error";
+            iconBox.innerHTML = "✕";
+        }
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalBody').innerHTML = message;
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+    }
+</script>
+
+</body>
+</html>
