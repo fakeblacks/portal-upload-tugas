@@ -95,7 +95,7 @@
 
 <div class="card">
     <h2>Portal Upload Tugas</h2>
-    <p class="subtitle">Sistem Pengumpulan Otomatis ke Google Drive</p>
+    <p class="subtitle">Silakan Isi Seluruh Data Dengan Benar dan Lengkap</p>
     
     <div class="form-group">
         <label for="namaTugas">Judul Tugas</label>
@@ -104,7 +104,7 @@
 
     <div class="form-group">
         <label for="nama">Nama Lengkap</label>
-        <input type="text" id="nama" placeholder="Masukkan nama lengkap" required>
+        <input type="text" id="nama" placeholder="Masukkan Nama Lengkap" required>
     </div>
 
     <div class="form-group">
@@ -149,7 +149,7 @@
         const status = document.getElementById('status-msg');
 
         if (!namaTugas || !nama || !kelas || !fileInput) {
-            return showModal('error', 'Form Belum Lengkap', 'Silakan isi semua bidang input sebelum mengirim.');
+            return showModal('error', 'Form Belum Lengkap', 'Silakan Isi Semua Bidang Input Sebelum Mengirim');
         }
 
         // Sanitasi Karakter Nama File (Menghapus Karakter Aneh)
@@ -157,7 +157,7 @@
         const cleanTugas = namaTugas.replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, "_");
 
         btn.disabled = true;
-        status.innerText = "⏳ Memproses dan mengunggah berkas...";
+        status.innerText = "⏳ Memproses dan Mengunggah Berkas...";
 
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -184,7 +184,7 @@
                     showModal(
                         'success', 
                         'Berhasil Terkirim!', 
-                        `File Anda berhasil disimpan ke folder <b>${data.folderTarget}</b> dengan nama:<br><br><span class="file-details">${data.fileName}</span>`
+                        `Tugas Anda Sudah Terkirim dan Silahkan Laporkan Kepada Guru`
                     );
                     document.getElementById('fileInput').value = "";
                 } else {
